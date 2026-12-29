@@ -47,9 +47,11 @@ abstract class QuestionsRemoteDataSource {
 }
 
 class QuestionsRemoteDataSourceImpl implements QuestionsRemoteDataSource {
-  QuestionsRemoteDataSourceImpl(this._dio);
+  QuestionsRemoteDataSourceImpl(this._dio, {String Function()? sort})
+    : _sort = sort;
 
   final Dio _dio;
+  final String Function()? _sort;
 
   @override
   Future<PagedList<QuestionModel>> getQuestions({
@@ -62,6 +64,7 @@ class QuestionsRemoteDataSourceImpl implements QuestionsRemoteDataSource {
         queryParameters: <String, dynamic>{
           'pageNumber': pageNumber,
           'pageSize': pageSize,
+          if (_sort != null) 'sort': _sort(),
         },
       );
       return _parsePagedQuestionsResponse(response.data);
@@ -168,9 +171,7 @@ class QuestionsRemoteDataSourceImpl implements QuestionsRemoteDataSource {
 
       return apiResponse.succeeded;
     } on DioException catch (e) {
-      throw ServerFailure(
-        mapDioException(e).errors?.values.first.toString() ?? "",
-      );
+      throw ServerFailure(mapDioException(e).userMessage);
     } on ApiException catch (e) {
       throw ServerFailure(e.message);
     }
@@ -190,9 +191,7 @@ class QuestionsRemoteDataSourceImpl implements QuestionsRemoteDataSource {
 
       return apiResponse.succeeded;
     } on DioException catch (error) {
-      throw ServerFailure(
-        mapDioException(error).errors?.values.first.toString() ?? "",
-      );
+      throw ServerFailure(mapDioException(error).userMessage);
     }
   }
 
@@ -209,9 +208,7 @@ class QuestionsRemoteDataSourceImpl implements QuestionsRemoteDataSource {
 
       return apiResponse.succeeded;
     } on DioException catch (error) {
-      throw ServerFailure(
-        mapDioException(error).errors?.values.first.toString() ?? "",
-      );
+      throw ServerFailure(mapDioException(error).userMessage);
     }
   }
 
@@ -247,9 +244,7 @@ class QuestionsRemoteDataSourceImpl implements QuestionsRemoteDataSource {
       }
       return result;
     } on DioException catch (error) {
-      throw ServerFailure(
-        mapDioException(error).errors?.values.first.toString() ?? "",
-      );
+      throw ServerFailure(mapDioException(error).userMessage);
     }
   }
 
@@ -274,9 +269,7 @@ class QuestionsRemoteDataSourceImpl implements QuestionsRemoteDataSource {
 
       return apiResponse.data!;
     } on DioException catch (error) {
-      throw ServerFailure(
-        mapDioException(error).errors?.values.first.toString() ?? "",
-      );
+      throw ServerFailure(mapDioException(error).userMessage);
     }
   }
 
@@ -310,9 +303,7 @@ class QuestionsRemoteDataSourceImpl implements QuestionsRemoteDataSource {
 
       return apiResponse.data!.items;
     } on DioException catch (error) {
-    throw ServerFailure(
-        mapDioException(error).errors?.values.first.toString() ?? "",
-      );
+      throw ServerFailure(mapDioException(error).userMessage);
     }
   }
 
@@ -337,9 +328,7 @@ class QuestionsRemoteDataSourceImpl implements QuestionsRemoteDataSource {
 
       return apiResponse.data;
     } on DioException catch (error) {
-      throw ServerFailure(
-        mapDioException(error).errors?.values.first.toString() ?? "",
-      );
+      throw ServerFailure(mapDioException(error).userMessage);
     }
   }
 
@@ -363,9 +352,7 @@ class QuestionsRemoteDataSourceImpl implements QuestionsRemoteDataSource {
 
       return true;
     } on DioException catch (error) {
-      throw ServerFailure(
-        mapDioException(error).errors?.values.first.toString() ?? "",
-      );
+      throw ServerFailure(mapDioException(error).userMessage);
     }
   }
 
@@ -392,9 +379,7 @@ class QuestionsRemoteDataSourceImpl implements QuestionsRemoteDataSource {
 
       return apiResponse.data!;
     } on DioException catch (error) {
-    throw ServerFailure(
-        mapDioException(error).errors?.values.first.toString() ?? "",
-      );
+      throw ServerFailure(mapDioException(error).userMessage);
     }
   }
 

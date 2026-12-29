@@ -1,6 +1,4 @@
-
 import 'package:dalleni/core/theme/dalleni_theme.dart';
-import 'package:dalleni/features/questions/data/models/category_model.dart';
 import 'package:dalleni/features/questions/domain/entities/question_entity.dart';
 import 'package:flutter/material.dart';
 
@@ -23,10 +21,7 @@ class CategoryChip extends StatelessWidget {
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 300),
-        padding: const EdgeInsets.symmetric(
-          horizontal: 20,
-          vertical: 10,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
         decoration: BoxDecoration(
           color: isSelected
               ? colors.primary
@@ -50,11 +45,8 @@ class CategoryChip extends StatelessWidget {
         child: Text(
           category.name,
           style: TextStyle(
-            color: isSelected
-                ? colors.onPrimary
-                : colors.onSurfaceVariant,
-            fontWeight:
-                isSelected ? FontWeight.bold : FontWeight.normal,
+            color: isSelected ? colors.onPrimary : colors.onSurfaceVariant,
+            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
           ),
         ),
       ),

@@ -1,3 +1,7 @@
+import 'package:dalleni/core/localization/app_localizations.dart';
+import 'package:dalleni/core/providers/core_providers.dart';
+import 'package:dalleni/features/questions/presentation/widgets/question_owner_menu.dart';
+import 'package:dalleni/features/questions/presentation/widgets/related_questions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -62,7 +66,14 @@ class _QuestionDetailsScreenState extends ConsumerState<QuestionDetailsScreen> {
     return Scaffold(
       backgroundColor: colors.surfaceContainerLowest,
       resizeToAvoidBottomInset: true,
-      appBar: const CommonGlassAppBar(title: 'Question'),
+      appBar: CommonGlassAppBar(
+        title: context.l10n.translate('questions'),
+        trailingActions: [
+          if (activeQuestion.userId ==
+              ref.read(localStorageServiceProvider).getUserId())
+            QuestionOwnerMenu(question: activeQuestion),
+        ],
+      ),
       body: Stack(
         children: [
           CustomScrollView(
@@ -81,7 +92,7 @@ class _QuestionDetailsScreenState extends ConsumerState<QuestionDetailsScreen> {
 
               if (state.isLoading)
                 const QuestionDetailsLoadingWidget()
-              else if (state.errorMessage != null)
+              else if (state.errorMessage != null && state.answers.isEmpty)
                 QuestionDetailsErrorWidget(
                   errorMessage: state.errorMessage!,
                   onRetry: controller.refresh,
@@ -94,10 +105,11 @@ class _QuestionDetailsScreenState extends ConsumerState<QuestionDetailsScreen> {
                   questionId: widget.question.id,
                   questionUserId: widget.question.userId,
                 ),
+              RelatedQuestions(questionId: widget.question.id),
               const SliverToBoxAdapter(child: SizedBox(height: 110)),
             ],
           ),
-         //prevent keyboard from covering comment input
+          //prevent keyboard from covering comment input
           Positioned(
             left: 0,
             right: 0,

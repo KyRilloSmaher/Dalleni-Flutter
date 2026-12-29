@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:dalleni/features/notifications/presentation/providers/notification_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -14,6 +15,7 @@ class AppEntryController extends Notifier<AppStartState> {
 
   @override
   AppStartState build() {
+    ref.listen(sessionExpiredProvider, (_, _) => state = AppStartState.auth);
     if (!_didScheduleInit) {
       _didScheduleInit = true;
       Future.microtask(_init);
@@ -23,9 +25,6 @@ class AppEntryController extends Notifier<AppStartState> {
 
   Future<void> _init() async {
     final storage = ref.read(localStorageServiceProvider);
-    print(
-      '[AUTH DEBUG] AppEntryController._init() (storage instance: ${identityHashCode(storage)})',
-    );
 
     final isFirst = storage.isFirstLaunch();
     final hasToken = storage.getToken()?.isNotEmpty ?? false;
@@ -53,18 +52,16 @@ class AppEntryController extends Notifier<AppStartState> {
   }
 
   Future<void> logout() async {
-    print('[AUTH DEBUG] AppEntryController.logout() requested by user UI');
-    await ref.read(authRepositoryProvider).logout();
+    // Deactivate push first: it needs the token and device id that
+    // the repository logout wipes.
     try {
-      await ref.read(notificationControllerProvider.notifier).deactivateDeviceOnLogout();
-
-      print('[FCM DEBUG] FCM initialized successfully after login');
-    } catch (error, stackTrace) {
-      print('[FCM DEBUG] FCM initialization failed after login: $error');
-      print('[FCM DEBUG] FCM stack trace: $stackTrace');
-
-      // FCM failure must NOT make login fail.
+      await ref
+          .read(notificationControllerProvider.notifier)
+          .deactivateDeviceOnLogout();
+    } catch (error) {
+      debugPrint('Device deactivation failed: $error');
     }
+    await ref.read(authRepositoryProvider).logout();
     state = AppStartState.auth;
   }
 }

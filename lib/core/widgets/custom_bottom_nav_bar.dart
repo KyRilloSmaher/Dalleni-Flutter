@@ -8,148 +8,120 @@ class NavItem {
   final String label;
 }
 
+/// Floating pill bar; the item at [primaryIndex] is a raised action button.
 class CustomBottomNavBar extends StatelessWidget {
   const CustomBottomNavBar({
     super.key,
     required this.currentIndex,
     required this.items,
     required this.onItemSelected,
+    this.primaryIndex = 2,
   });
 
   final int currentIndex;
   final List<NavItem> items;
   final ValueChanged<int> onItemSelected;
+  final int primaryIndex;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.dalleniColors;
-
-    return Container(
-      decoration: BoxDecoration(
-        color: colors.surfaceContainerLow.withOpacity(0.9),
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: Colors.black.withOpacity(0.08),
-            blurRadius: 16,
-            offset: const Offset(0, -4),
-          ),
-        ],
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+    return SafeArea(
+      minimum: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+      child: Material(
+        color: colors.surface,
+        elevation: 10,
+        shadowColor: colors.primary.withValues(alpha: 0.55),
+        borderRadius: BorderRadius.circular(36),
+        child: SizedBox(
+          height: 70,
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: List.generate(items.length, (index) {
-              final isSelected = index == currentIndex;
-              final isCenterItem = index == items.length ~/ 2;
-
-              final itemWidget = GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () => onItemSelected(index),
-                child: _NavItemView(
-                  item: items[index],
-                  isSelected: isSelected,
-                  isCenterItem: isCenterItem,
-                  colors: colors,
-                ),
-              );
-
-              if (isCenterItem) {
-                return Transform.translate(
-                  offset: const Offset(0, -20.0),
-                  child: itemWidget,
-                );
-              }
-
-              return itemWidget;
-            }),
+            children: [
+              for (var i = 0; i < items.length; i++)
+                Expanded(child: _item(context, i)),
+            ],
           ),
         ),
       ),
     );
   }
-}
 
-class _NavItemView extends StatelessWidget {
-  const _NavItemView({
-    required this.item,
-    required this.isSelected,
-    required this.isCenterItem,
-    required this.colors,
-  });
+  Widget _item(BuildContext context, int index) {
+    final colors = context.dalleniColors;
+    final item = items[index];
+    final selected = index == currentIndex;
+    final color = selected ? colors.primary : colors.onSurfaceVariant;
 
-  final NavItem item;
-  final bool isSelected;
-  final bool isCenterItem;
-  final DalleniColors colors;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = isSelected ? colors.primary : colors.onSurfaceVariant;
-
-    // Scale and elevation for the center "Main" item
-    final scale = isCenterItem ? 1.15 : (isSelected ? 1.05 : 1.0);
-
-    return AnimatedScale(
-      scale: scale,
-      duration: const Duration(milliseconds: 250),
-      curve: Curves.easeOutBack,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 250),
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          color: isCenterItem
-              ? colors.primaryContainer.withOpacity(isSelected ? 0.3 : 0.1)
-              : Colors.transparent,
-          shape: BoxShape.circle,
-          boxShadow: isSelected
-              ? <BoxShadow>[
-                  BoxShadow(
-                    color: colors.primary.withOpacity(0.2),
-                    blurRadius: 12,
-                    spreadRadius: 2,
-                  ),
-                ]
-              : null,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Icon(item.icon, color: color, size: 28),
-                if (isCenterItem)
-                  Positioned(
-                    top: -2,
-                    right: -2,
-                    child: Container(
-                      width: 10,
-                      height: 10,
-                      decoration: BoxDecoration(
-                        color: colors.secondary, // Teal notification dot
-                        shape: BoxShape.circle,
-                        border: Border.all(color: colors.surface, width: 2),
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: item.label,
+      excludeSemantics: true,
+      child: InkResponse(
+        onTap: () => onItemSelected(index),
+        child: index == primaryIndex
+            ? Center(
+                child: AnimatedRotation(
+                  turns: selected ? 0.25 : 0,
+                  duration: const Duration(milliseconds: 400),
+                  curve: Curves.easeOutBack,
+                  child: Container(
+                    width: 54,
+                    height: 54,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [colors.primary, colors.primaryDim],
                       ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: colors.primary.withValues(alpha: 0.55),
+                          blurRadius: 14,
+                          offset: const Offset(0, 5),
+                        ),
+                      ],
+                    ),
+                    child: Icon(item.icon, size: 30, color: colors.onPrimary),
+                  ),
+                ),
+              )
+            : Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 250),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: selected ? 16 : 8,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: selected
+                          ? colors.primary.withValues(alpha: 0.14)
+                          : null,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: AnimatedScale(
+                      scale: selected ? 1.18 : 1,
+                      duration: const Duration(milliseconds: 300),
+                      curve: Curves.easeOutBack,
+                      child: Icon(item.icon, color: color),
                     ),
                   ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Text(
-              item.label,
-              style: TextStyle(
-                color: color,
-                fontSize: 10,
-                fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
+                  const SizedBox(height: 2),
+                  Text(
+                    item.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                      color: color,
+                    ),
+                  ),
+                ],
               ),
-            ),
-          ],
-        ),
       ),
     );
   }

@@ -7,11 +7,17 @@ import '../../data/repositories/answers_repository_impl.dart';
 import '../../data/repositories/questions_repository_impl.dart';
 import '../../domain/repositories/questions_repository.dart';
 
+/// Feed order understood by the API: Hot, New, Top or Unanswered.
+final feedSortProvider = StateProvider<String>((ref) => 'Hot');
+
 final questionsRemoteDataSourceProvider = Provider<QuestionsRemoteDataSource>((
   ref,
 ) {
   final dio = ref.read(dioClientProvider);
-  return QuestionsRemoteDataSourceImpl(dio);
+  return QuestionsRemoteDataSourceImpl(
+    dio,
+    sort: () => ref.read(feedSortProvider),
+  );
 });
 
 final answersRemoteDataSourceProvider = Provider<AnswersRemoteDataSource>((

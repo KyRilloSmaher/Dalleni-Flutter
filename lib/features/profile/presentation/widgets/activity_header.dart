@@ -2,10 +2,6 @@ import 'package:dalleni/features/questions/domain/entities/question_entity.dart'
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' as intl;
 
-import 'package:dalleni/features/questions/domain/entities/question_entity.dart';
-import 'package:flutter/material.dart';
-import 'package:intl/intl.dart' as intl;
-
 class ActivityHeader extends StatelessWidget {
   const ActivityHeader({
     super.key,

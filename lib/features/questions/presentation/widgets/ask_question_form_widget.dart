@@ -1,3 +1,6 @@
+import 'package:dalleni/features/questions/presentation/widgets/related_questions.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:dalleni/core/localization/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/dalleni_theme.dart';
@@ -64,6 +67,18 @@ class AskQuestionFormWidget extends StatelessWidget {
               descriptionFocusNode: descriptionFocusNode,
             ),
             const SizedBox(height: 20),
+            Consumer(
+              builder: (context, ref, _) => TextButton.icon(
+                onPressed: () {
+                  final title = titleController.text.trim();
+                  if (title.isNotEmpty) {
+                    showSimilarQuestions(context, ref, title);
+                  }
+                },
+                icon: const Icon(Icons.manage_search_rounded),
+                label: Text(context.l10n.translate('checkSimilar')),
+              ),
+            ),
             AskQuestionSubmitButton(
               isSubmitting: isSubmitting,
               onPressed: onSubmit,

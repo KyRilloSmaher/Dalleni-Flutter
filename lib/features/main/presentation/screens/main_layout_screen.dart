@@ -1,3 +1,4 @@
+import 'package:dalleni/features/explore/presentation/screens/explore_screen.dart';
 import 'package:dalleni/features/notifications/presentation/providers/notification_controller.dart';
 import 'package:dalleni/features/official_entities/presentation/screens/official_entities_screen.dart';
 import 'package:flutter/material.dart';
@@ -29,9 +30,7 @@ class _MainLayoutScreenState extends ConsumerState<MainLayoutScreen> {
       const OfficialEntitiesScreen(),
       const AskQuestionScreen(),
       const HomeFeedScreen(),
-      const Center(
-        child: Text('ChatBot Placeholder'),
-      ),
+      const ExploreScreen(),
       const ProfileScreen(),
     ];
 
@@ -40,16 +39,12 @@ class _MainLayoutScreenState extends ConsumerState<MainLayoutScreen> {
 
   Future<void> _initializeFCM() async {
     try {
-      await ref
-          .read(notificationControllerProvider.notifier)
-          .initializeFCM();
+      await ref.read(notificationControllerProvider.notifier).initializeFCM();
 
       debugPrint('[FCM DEBUG] FCM initialized successfully');
     } catch (e, stackTrace) {
       debugPrint('[FCM DEBUG] FCM initialization failed: $e');
       debugPrint('[FCM DEBUG] FCM stack trace: $stackTrace');
-
-    
     }
   }
 
@@ -70,17 +65,11 @@ class _MainLayoutScreenState extends ConsumerState<MainLayoutScreen> {
         icon: Icons.grid_view_rounded,
         label: l10n.translate('navServices'),
       ),
+      NavItem(icon: Icons.add_rounded, label: l10n.translate('navAsk')),
+      NavItem(icon: Icons.home_rounded, label: l10n.translate('navHome')),
       NavItem(
-        icon: Icons.add_circle_outline_rounded,
-        label: l10n.translate('navAsk'),
-      ),
-      NavItem(
-        icon: Icons.home_rounded,
-        label: l10n.translate('navHome'),
-      ),
-      NavItem(
-        icon: Icons.chat_bubble_outline_rounded,
-        label: l10n.translate('navChat'),
+        icon: Icons.explore_outlined,
+        label: l10n.translate('navExplore'),
       ),
       NavItem(
         icon: Icons.person_outline_rounded,
@@ -88,16 +77,16 @@ class _MainLayoutScreenState extends ConsumerState<MainLayoutScreen> {
       ),
     ];
 
+    // Visual order of the bar; values are page indexes. RTL mirrors it.
+    const order = [2, 3, 1, 0, 4];
+
     return Scaffold(
       extendBody: true,
-      body: IndexedStack(
-        index: _currentIndex,
-        children: _pages,
-      ),
+      body: IndexedStack(index: _currentIndex, children: _pages),
       bottomNavigationBar: CustomBottomNavBar(
-        currentIndex: _currentIndex,
-        items: navItems,
-        onItemSelected: _onItemSelected,
+        currentIndex: order.indexOf(_currentIndex),
+        items: [for (final page in order) navItems[page]],
+        onItemSelected: (index) => _onItemSelected(order[index]),
       ),
     );
   }

@@ -26,7 +26,6 @@ class HomeFeedFilterSection extends StatelessWidget {
 
     return SliverToBoxAdapter(
       child: Container(
-        color: colors.surface,
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

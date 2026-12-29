@@ -1,3 +1,4 @@
+import 'package:dalleni/features/questions/presentation/widgets/feed_sort_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -69,6 +70,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
       ),
       body: SafeArea(
         top: false,
+        bottom: false,
         child: Align(
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
@@ -95,6 +97,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                         onSearchChanged: controller.updateSearchQuery,
                         onClearSearch: () => controller.updateSearchQuery(''),
                       ),
+                    const SliverToBoxAdapter(child: FeedSortBar()),
                     HomeFeedFilterSection(
                       selectedCategoryId: state.selectedCategory?.id,
                       categories: state.availablecategory,
@@ -130,7 +133,7 @@ class _HomeFeedScreenState extends ConsumerState<HomeFeedScreen> {
                         onSaveToggle: controller.toggleSaveQuestion,
                         onTagTap: controller.selecttag,
                       ),
-                    const SliverPadding(padding: EdgeInsets.only(bottom: 32)),
+                    const SliverPadding(padding: EdgeInsets.only(bottom: 130)),
                   ],
                 ),
               ),

@@ -1,3 +1,5 @@
+import 'package:dalleni/core/localization/app_localizations.dart';
+import 'package:dalleni/features/users/presentation/screens/user_profile_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -43,7 +45,9 @@ class FbPostCard extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      color: Theme.of(context).cardColor,
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      clipBehavior: Clip.antiAlias,
+      decoration: context.blueCard(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
@@ -77,20 +81,29 @@ class FbPostCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      Text(
-                        question.authorName,
-                        style: textTheme.titleMedium?.copyWith(
-                          color: colors.onSurface,
-                          fontWeight: FontWeight.bold,
-                          height: 1.2,
+                      GestureDetector(
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) =>
+                                UserProfileScreen(userId: question.userId),
+                          ),
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        child: Text(
+                          question.authorName,
+                          style: textTheme.titleMedium?.copyWith(
+                            color: colors.onSurface,
+                            fontWeight: FontWeight.bold,
+                            height: 1.2,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
 
                       const SizedBox(height: 2),
 
-                      Row(
+                      Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: <Widget>[
                           Text(
                             createdAtLabel,
@@ -261,8 +274,8 @@ class FbPostCard extends StatelessWidget {
                 const Spacer(),
 
                 Text(
-                  '${question.answersCount} answers  •  '
-                  '${question.views} views',
+                  '${question.answersCount} ${context.l10n.translate('answers')}  •  '
+                  '${question.views} ${context.l10n.translate('views')}',
                   style: textTheme.bodySmall?.copyWith(
                     color: colors.onSurfaceVariant,
                     fontSize: 12,
@@ -292,7 +305,7 @@ class FbPostCard extends StatelessWidget {
                   child: FbActionButton(
                     icon: Icons.thumb_up_alt_outlined,
                     activeIcon: Icons.thumb_up_alt_rounded,
-                    label: 'Upvote',
+                    label: context.l10n.translate('upvote'),
                     isActive: isUpvoted,
                     activeColor: colors.primary,
                     onPressed: onUpvote,
@@ -304,7 +317,7 @@ class FbPostCard extends StatelessWidget {
                   child: FbActionButton(
                     icon: Icons.thumb_down_alt_outlined,
                     activeIcon: Icons.thumb_down_alt_rounded,
-                    label: 'Downvote',
+                    label: context.l10n.translate('downvote'),
                     isActive: isDownvoted,
                     activeColor: colors.error,
                     onPressed: onDownvote,
@@ -315,7 +328,7 @@ class FbPostCard extends StatelessWidget {
                 Expanded(
                   child: FbActionButton(
                     icon: Icons.chat_bubble_outline_rounded,
-                    label: 'Answer',
+                    label: context.l10n.translate('answer'),
                     isActive: false,
                     activeColor: colors.primary,
                     onPressed: isDetailsView
@@ -337,7 +350,9 @@ class FbPostCard extends StatelessWidget {
                     icon: isSaved
                         ? Icons.bookmark_rounded
                         : Icons.bookmark_border_rounded,
-                    label: isSaved ? 'Saved' : 'Save',
+                    label: context.l10n.translate(
+                      isSaved ? 'savedLabel' : 'save',
+                    ),
                     isActive: isSaved,
                     activeColor: colors.primary,
                     onPressed: onSaveToggle,
@@ -387,14 +402,26 @@ class FbActionButton extends StatelessWidget {
         borderRadius: BorderRadius.circular(6),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Icon(effectiveIcon, size: 18, color: iconColor),
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 350),
+                switchInCurve: Curves.elasticOut,
+                transitionBuilder: (child, animation) =>
+                    ScaleTransition(scale: animation, child: child),
+                child: Icon(
+                  effectiveIcon,
+                  key: ValueKey(isActive),
+                  size: 20,
+                  color: iconColor,
+                ),
+              ),
 
-              const SizedBox(width: 6),
+              const SizedBox(height: 2),
 
-              Flexible(
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2),
                 child: Text(
                   label,
                   maxLines: 1,

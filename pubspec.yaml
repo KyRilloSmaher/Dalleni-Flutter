@@ -36,6 +36,7 @@ flutter:
   assets:
     - assets/lang/
     - assets/images/
+    - assets/icons/
   fonts:
     - family: Caveat
       fonts:

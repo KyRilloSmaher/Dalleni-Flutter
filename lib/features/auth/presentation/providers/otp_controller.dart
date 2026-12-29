@@ -1,3 +1,4 @@
+import 'package:dalleni/core/network/api_exception.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/dio_client.dart';
@@ -49,7 +50,7 @@ class OtpController extends Notifier<OtpState> {
 
       state = state.copyWith(isSubmitting: false);
     } catch (e) {
-      state = state.copyWith(isSubmitting: false, errorMessage: "Invalid OTP");
+      state = state.copyWith(isSubmitting: false, errorMessage: errorText(e));
     }
   }
 }

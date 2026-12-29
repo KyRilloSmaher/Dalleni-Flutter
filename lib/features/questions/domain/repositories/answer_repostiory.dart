@@ -1,4 +1,3 @@
-import 'package:dalleni/features/questions/data/models/question_model.dart';
 import 'package:dalleni/features/questions/domain/entities/question_entity.dart';
 
 abstract class AnswersRepository {
@@ -11,9 +10,9 @@ abstract class AnswersRepository {
   Future<bool> removevote(String voteid);
   Future<bool> acceptAnswer(String answerId);
   Future<bool> unacceptAnswer(String answerId);
-    Future<bool> deleteAnswer(String answerId);
+  Future<bool> deleteAnswer(String answerId);
   Future<String?> markAnswer(String answerId);
   Future<String?> markUnsuccessfulAnswer(String answerId);
   Future<bool> removemarkAnswer(String successRecordId);
-     Future<Map<String, String>> getUserAnswerVotes();
+  Future<Map<String, String>> getUserAnswerVotes();
 }

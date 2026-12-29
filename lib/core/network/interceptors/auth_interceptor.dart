@@ -1,3 +1,4 @@
+import 'package:dalleni/core/network/api_exception.dart';
 import 'package:dio/dio.dart';
 
 import '../../../features/auth/domain/repositories/auth_repository.dart';
@@ -10,13 +11,21 @@ class AuthInterceptor extends Interceptor {
     required LocalStorageService localStorageService,
     required AuthRepository authRepository,
     required LogService logService,
-  }) : _localStorageService = localStorageService,
+    required void Function() onSessionExpired,
+  }) : _onSessionExpired = onSessionExpired,
+       _localStorageService = localStorageService,
        _authRepository = authRepository,
        _logService = logService;
 
   final LocalStorageService _localStorageService;
   final AuthRepository _authRepository;
   final LogService _logService;
+  final void Function() _onSessionExpired;
+
+  Future<void> _expireSession() async {
+    await _authRepository.logout();
+    _onSessionExpired();
+  }
 
   bool _isRefreshing = false;
   Future<dynamic>? _refreshFuture;
@@ -24,9 +33,6 @@ class AuthInterceptor extends Interceptor {
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     final accessToken = _localStorageService.getToken();
-    print(
-      '[AUTH DEBUG] get access token: ${accessToken != null && accessToken.isNotEmpty} (instance: ${identityHashCode(_localStorageService)}, path: ${options.path})',
-    );
     if (accessToken != null && accessToken.isNotEmpty) {
       options.headers['Authorization'] = 'Bearer $accessToken';
     }
@@ -84,19 +90,12 @@ class AuthInterceptor extends Interceptor {
           '\nRefresh Token Present: ${refreshToken != null && refreshToken.isNotEmpty}'
           '\nLocalStorage Instance: ${identityHashCode(_localStorageService)}';
       await _logService.log(msg);
-      print(msg);
-      print(
-        '[AUTH DEBUG] Calling _authRepository.logout() due to missing tokens on 401',
-      );
-      await _authRepository.logout();
+      await _expireSession();
       handler.next(err);
       return;
     }
 
     try {
-      print(
-        '[AUTH DEBUG] Attempting refresh-token operation triggered by path: ${err.requestOptions.path}',
-      );
       if (_isRefreshing) {
         if (_refreshFuture != null) {
           await _refreshFuture;
@@ -117,10 +116,7 @@ class AuthInterceptor extends Interceptor {
 
       final latestToken = _localStorageService.getToken();
       if (latestToken == null || latestToken.isEmpty) {
-        print(
-          '[AUTH DEBUG] Refresh succeeded but latestToken is null/empty. Calling logout()',
-        );
-        await _authRepository.logout();
+        await _expireSession();
         handler.next(err);
         return;
       }
@@ -131,11 +127,9 @@ class AuthInterceptor extends Interceptor {
       final msg =
           '[AUTH DEBUG] Refresh token operation or retry failed for path ${err.requestOptions.path}: $error';
       await _logService.log(msg);
-      print(msg);
-      print(
-        '[AUTH DEBUG] Calling _authRepository.logout() due to refresh failure',
-      );
-      await _authRepository.logout();
+      // A dropped connection must not sign the person out.
+      final status = error is ApiException ? error.statusCode : null;
+      if (status != null && status < 500) await _expireSession();
       handler.next(err);
     }
   }
@@ -173,7 +167,9 @@ class AuthInterceptor extends Interceptor {
 
     return retryDio.request<dynamic>(
       requestOptions.path,
-      data: requestOptions.data,
+      data: requestOptions.data is FormData
+          ? (requestOptions.data as FormData).clone()
+          : requestOptions.data,
       queryParameters: requestOptions.queryParameters,
       options: options,
       cancelToken: requestOptions.cancelToken,

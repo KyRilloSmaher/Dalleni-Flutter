@@ -19,6 +19,7 @@ abstract class AuthRepository {
   });
 
   Future<bool> verifyOtp({required String email, required String code});
+  Future<void> resendConfirmationEmail({required String email});
 
   Future<void> restoreSession();
 

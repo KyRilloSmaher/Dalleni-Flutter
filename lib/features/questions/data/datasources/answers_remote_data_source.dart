@@ -64,9 +64,7 @@ class AnswersRemoteDataSourceImpl implements AnswersRemoteDataSource {
 
       return apiResponse.succeeded;
     } on DioException catch (e) {
-      throw ServerFailure(
-        mapDioException(e).errors?.values.first.toString() ?? "",
-      );
+      throw ServerFailure(mapDioException(e).userMessage);
     } on ApiException catch (e) {
       throw ServerFailure(e.message);
     }
@@ -82,9 +80,7 @@ class AnswersRemoteDataSourceImpl implements AnswersRemoteDataSource {
 
       return apiResponse.succeeded;
     } on DioException catch (e) {
-      throw ServerFailure(
-        mapDioException(e).errors?.values.first.toString() ?? "",
-      );
+      throw ServerFailure(mapDioException(e).userMessage);
     } on ApiException catch (e) {
       throw ServerFailure(e.message);
     }
@@ -114,9 +110,7 @@ class AnswersRemoteDataSourceImpl implements AnswersRemoteDataSource {
         }
       }
 
-      throw ServerFailure(
-        mapDioException(error).message ?? 'Something went wrong',
-      );
+      throw ServerFailure(mapDioException(error).userMessage);
     } on ApiException catch (e) {
       throw ServerFailure(e.message);
     }
@@ -135,9 +129,7 @@ class AnswersRemoteDataSourceImpl implements AnswersRemoteDataSource {
 
       return apiResponse.succeeded;
     } on DioException catch (error) {
-      throw ServerFailure(
-        mapDioException(error).errors?.values.first.toString() ?? "",
-      );
+      throw ServerFailure(mapDioException(error).userMessage);
     } on ApiException catch (e) {
       throw ServerFailure(e.message);
     }
@@ -154,7 +146,7 @@ class AnswersRemoteDataSourceImpl implements AnswersRemoteDataSource {
 
       return apiResponse.succeeded;
     } on DioException catch (e) {
-      throw ServerFailure(mapDioException(e).message);
+      throw ServerFailure(mapDioException(e).userMessage);
     } on ApiException catch (e) {
       throw ServerFailure(e.message);
     }
@@ -171,7 +163,7 @@ class AnswersRemoteDataSourceImpl implements AnswersRemoteDataSource {
 
       return apiResponse.succeeded;
     } on DioException catch (e) {
-      throw ServerFailure(mapDioException(e).message);
+      throw ServerFailure(mapDioException(e).userMessage);
     } on ApiException catch (e) {
       throw ServerFailure(e.message);
     }
@@ -183,7 +175,7 @@ class AnswersRemoteDataSourceImpl implements AnswersRemoteDataSource {
       final response = await _dio.post('/answers/$answerId/mark-as-successful');
       return _extractSuccessRecordId(response.data);
     } on DioException catch (e) {
-      throw ServerFailure(mapDioException(e).message);
+      throw ServerFailure(mapDioException(e).userMessage);
     } on ApiException catch (e) {
       throw ServerFailure(e.message);
     }
@@ -197,7 +189,7 @@ class AnswersRemoteDataSourceImpl implements AnswersRemoteDataSource {
       );
       return _extractSuccessRecordId(response.data);
     } on DioException catch (e) {
-      throw ServerFailure(mapDioException(e).message);
+      throw ServerFailure(mapDioException(e).userMessage);
     } on ApiException catch (e) {
       throw ServerFailure(e.message);
     }
@@ -216,7 +208,7 @@ class AnswersRemoteDataSourceImpl implements AnswersRemoteDataSource {
 
       return apiResponse.succeeded;
     } on DioException catch (e) {
-      throw ServerFailure(mapDioException(e).message);
+      throw ServerFailure(mapDioException(e).userMessage);
     } on ApiException catch (e) {
       throw ServerFailure(e.message);
     }
@@ -226,7 +218,8 @@ class AnswersRemoteDataSourceImpl implements AnswersRemoteDataSource {
     if (responseData is Map<String, dynamic>) {
       final innerData = responseData['data'];
       if (innerData is Map<String, dynamic>) {
-        final id = innerData['successRecordId']?.toString() ??
+        final id =
+            innerData['successRecordId']?.toString() ??
             innerData['recordId']?.toString() ??
             innerData['id']?.toString();
         if (id != null && id.isNotEmpty) return id;
@@ -234,7 +227,8 @@ class AnswersRemoteDataSourceImpl implements AnswersRemoteDataSource {
         return innerData;
       }
 
-      final directId = responseData['successRecordId']?.toString() ??
+      final directId =
+          responseData['successRecordId']?.toString() ??
           responseData['recordId']?.toString() ??
           responseData['id']?.toString();
       if (directId != null && directId.isNotEmpty) return directId;
@@ -291,7 +285,7 @@ class AnswersRemoteDataSourceImpl implements AnswersRemoteDataSource {
         }
       }
 
-      throw ServerFailure(mapDioException(error).message);
+      throw ServerFailure(mapDioException(error).userMessage);
     }
   }
 }

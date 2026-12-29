@@ -1,3 +1,5 @@
+import 'package:dalleni/core/widgets/form_screen.dart';
+import 'package:dalleni/core/network/api_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -145,7 +147,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                           identifier: _emailController.text,
                                           password: _passwordController.text,
                                         );
-                                        
                                   }
                                 },
                                 onGoogleLogin: () {
@@ -162,6 +163,28 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                     ),
                                   );
                                 },
+                              ),
+                              TextButton(
+                                onPressed: () {
+                                  final api = ref.read(apiClientProvider);
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute<void>(
+                                      builder: (_) => FormScreen(
+                                        titleKey: 'restoreAccount',
+                                        fields: const [
+                                          FieldSpec('email'),
+                                          FieldSpec('phoneNumber'),
+                                          FieldSpec('password', obscure: true),
+                                        ],
+                                        onSubmit: (v) =>
+                                            api.post('/users/restore', body: v),
+                                      ),
+                                    ),
+                                  );
+                                },
+                                child: Text(
+                                  context.l10n.translate('restoreAccount'),
+                                ),
                               ),
                             ],
                           ),

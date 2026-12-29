@@ -31,30 +31,16 @@ class AppErrorState extends StatelessWidget {
   final VoidCallback onRetry;
 
   @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Text(
-              context.l10n.translate('errorStateTitle'),
-              style: Theme.of(context).textTheme.titleLarge,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 12),
-            Text(message, textAlign: TextAlign.center),
-            const SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: onRetry,
-              child: Text(context.l10n.translate('retryButton')),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => _StateMessage(
+    icon: Icons.cloud_off_rounded,
+    title: context.l10n.translate('errorStateTitle'),
+    subtitle: message,
+    action: FilledButton.tonalIcon(
+      onPressed: onRetry,
+      icon: const Icon(Icons.refresh_rounded),
+      label: Text(context.l10n.translate('retryButton')),
+    ),
+  );
 }
 
 class AppEmptyState extends StatelessWidget {
@@ -64,20 +50,45 @@ class AppEmptyState extends StatelessWidget {
   final String subtitle;
 
   @override
+  Widget build(BuildContext context) => _StateMessage(
+    icon: Icons.forum_outlined,
+    title: title,
+    subtitle: subtitle,
+  );
+}
+
+class _StateMessage extends StatelessWidget {
+  const _StateMessage({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    this.action,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final Widget? action;
+
+  @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
+          children: [
+            Icon(icon, size: 48, color: theme.colorScheme.outline),
+            const SizedBox(height: 16),
             Text(
               title,
-              style: Theme.of(context).textTheme.titleLarge,
+              style: theme.textTheme.titleLarge,
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
             Text(subtitle, textAlign: TextAlign.center),
+            if (action != null) ...[const SizedBox(height: 16), action!],
           ],
         ),
       ),

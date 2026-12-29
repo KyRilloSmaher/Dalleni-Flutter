@@ -1,4 +1,3 @@
-import 'package:dalleni/core/error/failure.dart';
 import 'package:dio/dio.dart';
 
 import '../../../../core/models/api_response.dart';
@@ -17,6 +16,7 @@ abstract class AuthRemoteDataSource {
   Future<AuthSessionModel> refreshToken(RefreshTokenRequestModel request);
   Future<bool> signUp(SignUpRequestModel request);
   Future<bool> verifyOtp(VerfiyOTPRequestModel request);
+  Future<void> resendConfirmationEmail(String email);
   Future<dynamic> getGoogleLogin();
 
   /// Forgot-password flow
@@ -24,7 +24,7 @@ abstract class AuthRemoteDataSource {
   Future<bool> confirmResetCode(ConfirmResetCodeRequestModel request);
   Future<bool> resetPassword(ResetPasswordRequestModel request);
   Future<bool> resendResetCode(ForgotPasswordRequestModel request);
-  Future<void> logout();
+  Future<void> logout({String? accessToken});
 }
 
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
@@ -55,9 +55,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
       return apiResponse.data!;
     } on DioException catch (e) {
-      throw ServerFailure(mapDioException(e).message);
-    } on ApiException catch (e) {
-      throw ServerFailure(e.message);
+      throw mapDioException(e);
     }
   }
 
@@ -93,9 +91,9 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   @override
   Future<bool> verifyOtp(VerfiyOTPRequestModel request) async {
     try {
-      final response = await _dio.post(
-        '/auth/verify-otp',
-        data: request.toJson(),
+      final response = await _dio.get<Map<String, dynamic>>(
+        '/auth/confirm-email',
+        queryParameters: request.toJson(),
       );
       final apiResponse = ApiResponse<bool>.fromJson(
         response.data ?? <String, dynamic>{},
@@ -110,6 +108,18 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       }
 
       return apiResponse.data!;
+    } on DioException catch (error) {
+      throw mapDioException(error);
+    }
+  }
+
+  @override
+  Future<void> resendConfirmationEmail(String email) async {
+    try {
+      await _dio.get<dynamic>(
+        '/auth/resend-confirmation-email',
+        queryParameters: {'Email': email},
+      );
     } on DioException catch (error) {
       throw mapDioException(error);
     }
@@ -251,9 +261,16 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   }
 
   @override
-  Future<void> logout() async {
+  Future<void> logout({String? accessToken}) async {
     try {
-      await _dio.post('/auth/logout');
+      await _dio.post<dynamic>(
+        '/auth/logout',
+        options: Options(
+          headers: {
+            if (accessToken != null) 'Authorization': 'Bearer $accessToken',
+          },
+        ),
+      );
     } on DioException catch (error) {
       throw mapDioException(error);
     }

@@ -15,13 +15,15 @@ class LoggingInterceptor extends Interceptor {
     final logBuffer = StringBuffer();
     logBuffer.writeln('REQUEST[${options.method}] => PATH: ${options.path}');
     logBuffer.writeln('URL: ${options.uri}');
-    logBuffer.writeln('Headers: ${jsonEncode(options.headers)}');
+    final headers = {...options.headers}..remove('Authorization');
+    logBuffer.writeln('Headers: ${jsonEncode(headers)}');
     if (options.queryParameters.isNotEmpty) {
       logBuffer.writeln(
         'Query Parameters: ${jsonEncode(options.queryParameters)}',
       );
     }
-    if (options.data != null) {
+    // Auth bodies carry passwords and tokens.
+    if (options.data != null && !options.path.startsWith('/auth/')) {
       logBuffer.writeln('Body: ${_prettyJson(options.data)}');
     }
 
@@ -38,7 +40,8 @@ class LoggingInterceptor extends Interceptor {
     logBuffer.writeln(
       'RESPONSE[${response.statusCode}] => PATH: ${response.requestOptions.path}',
     );
-    if (response.data != null) {
+    if (response.data != null &&
+        !response.requestOptions.path.startsWith('/auth/')) {
       logBuffer.writeln('Body: ${_prettyJson(response.data)}');
     }
 

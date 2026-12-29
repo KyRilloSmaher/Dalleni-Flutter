@@ -1,4 +1,5 @@
-import 'package:dalleni/core/helper/formart_utc.dart';
+import 'package:dalleni/core/network/api_exception.dart';
+import 'package:flutter/foundation.dart';
 
 import '../../../../core/network/jwt_utils.dart';
 import '../../../../core/services/token_scheduler.dart';
@@ -54,6 +55,10 @@ class AuthRepositoryImpl implements AuthRepository {
     return session;
   }
 
+  @override
+  Future<void> resendConfirmationEmail({required String email}) =>
+      _remoteDataSource.resendConfirmationEmail(email);
+
   // ─── Refresh Token ────────────────────────────────────────────────────────
 
   @override
@@ -61,16 +66,6 @@ class AuthRepositoryImpl implements AuthRepository {
     required String accessToken,
     required String refreshToken,
   }) async {
-    print('[AUTH DEBUG] ===== REFRESH TOKEN =====');
-    print(
-      '[AUTH DEBUG] Refresh started at: '
-      '${DateTime.now().toUtc()}',
-    );
-
-    print(
-      '[AUTH DEBUG] Access token expiry before refresh: '
-      '${JwtUtils.extractExpiry(accessToken)}',
-    );
     // NOTE: refreshToken is opaque (not a JWT). Never call
     // JwtUtils.extractExpiry(refreshToken) — it will throw and abort this
     // method before the actual refresh API call ever runs.
@@ -78,12 +73,7 @@ class AuthRepositoryImpl implements AuthRepository {
     final session = await _remoteDataSource.refreshToken(
       RefreshTokenRequestModel(token: accessToken, refreshToken: refreshToken),
     );
-    print('[AUTH DEBUG] Refresh API returned successfully');
 
-    print(
-      '[AUTH DEBUG] New access expiry: '
-      '${JwtUtils.extractExpiry(session.accessToken)}',
-    );
     // NOTE: same reasoning — do not decode session.refreshToken as a JWT.
 
     await _persistSession(session);
@@ -119,33 +109,15 @@ class AuthRepositoryImpl implements AuthRepository {
   // ─── Restore Session ──────────────────────────────────────────────────────
   @override
   Future<void> restoreSession() async {
-    print(
-      '[AUTH DEBUG] AuthRepositoryImpl.restoreSession() '
-      '(instance: ${identityHashCode(_localStorageService)})',
-    );
-
     final accessToken = _localStorageService.getToken();
     final refreshToken = _localStorageService.getRefreshToken();
     final accessExpiresAt = _localStorageService.getAccessTokenExpiresAt();
     final refreshExpiresAt = _localStorageService.getrefreashTokenExpiresAt();
 
-    print('[AUTH DEBUG] ===== RESTORE SESSION =====');
-    print(
-      '[AUTH DEBUG] accessToken exists: ${accessToken != null && accessToken.isNotEmpty}',
-    );
-    print(
-      '[AUTH DEBUG] refreshToken exists: ${refreshToken != null && refreshToken.isNotEmpty}',
-    );
-    print('[AUTH DEBUG] accessTokenExpiresAt: $accessExpiresAt');
-    print('[AUTH DEBUG] refreshTokenExpiresAt: $refreshExpiresAt');
-
     if (accessToken == null ||
         accessToken.isEmpty ||
         refreshToken == null ||
         refreshToken.isEmpty) {
-      print(
-        '[AUTH DEBUG] Restore session skipped. Access token or refresh token is missing.',
-      );
       return;
     }
 
@@ -154,34 +126,26 @@ class AuthRepositoryImpl implements AuthRepository {
     // Logout only when we KNOW the refresh token expired.
     // A missing/null refreshTokenExpiresAt must NEVER trigger a logout.
     if (refreshExpiresAt != null && !refreshExpiresAt.isAfter(now)) {
-      print('[AUTH DEBUG] Refresh token has actually expired. Logging out.');
       await logout();
       return;
     }
 
     if (accessExpiresAt == null) {
-      print(
-        '[AUTH DEBUG] Access token expiry is missing. Cannot schedule proactive refresh.',
-      );
       return;
     }
 
-    print('[AUTH DEBUG] Restore access token expires at: $accessExpiresAt');
-    print('[AUTH DEBUG] Restore current UTC: $now');
-
     // Access token already expired.
     if (!accessExpiresAt.isAfter(now)) {
-      print(
-        '[AUTH DEBUG] Access token already expired. Refreshing immediately.',
-      );
       try {
         await RefreshToken(
           accessToken: accessToken,
           refreshToken: refreshToken,
         );
+      } on ApiException catch (e) {
+        // Stay signed in when the server is merely unreachable.
+        if (e.statusCode != null && e.statusCode! < 500) await logout();
       } catch (e) {
-        print('[AUTH DEBUG] Restore refresh failed: $e. Calling logout().');
-        await logout();
+        debugPrint('Token refresh failed: $e');
       }
       return;
     }
@@ -194,13 +158,10 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<void> logout() async {
-    print(
-      '[AUTH DEBUG] AuthRepositoryImpl.logout() called '
-      '(instance: ${identityHashCode(_localStorageService)})',
-    );
-
     try {
-      await _remoteDataSource.logout();
+      await _remoteDataSource.logout(
+        accessToken: _localStorageService.getToken(),
+      );
     } catch (_) {
       // Ignore logout API errors.
       // Local cleanup must always happen.
@@ -239,24 +200,12 @@ class AuthRepositoryImpl implements AuthRepository {
 
   // ─── Persist Session ─────────────────────────────────────────────────────
   Future<void> _persistSession(AuthSession session) async {
-    print('[AUTH DEBUG] ===== PERSIST SESSION =====');
-
     final accessExpiry = session.accessTokenExpiresAt;
     final refreshExpiry = session.refreshTokenExpiresAt;
-
-    print('[AUTH DEBUG] NEW access token expiry: ${formatUtc(accessExpiry)}');
-    print(
-      '[AUTH DEBUG] NEW refresh token expiry: ${formatUtc(refreshExpiry!)}',
-    );
-    print('[AUTH DEBUG] Current UTC: ${formatUtc(DateTime.now())}');
 
     final now = DateTime.now();
     final nowUtc = now.toUtc();
 
-    print('[AUTH DEBUG] Local now: $now');
-    print('[AUTH DEBUG] UTC now: $nowUtc');
-    print('[AUTH DEBUG] UTC ISO: ${nowUtc.toIso8601String()}');
-    print('[AUTH DEBUG] Local ISO: ${now.toIso8601String()}');
     // Save tokens + expirations exactly once, in one place.
     await _localStorageService.saveToken(session.accessToken);
     await _localStorageService.saveRefreshToken(session.refreshToken);
@@ -271,15 +220,6 @@ class AuthRepositoryImpl implements AuthRepository {
     if (userId != null && userId.isNotEmpty) {
       await _localStorageService.saveUserId(userId);
     }
-
-    print(
-      '[AUTH DEBUG] AFTER SAVE ACCESS: ${session.accessToken.isNotEmpty} '
-      '(instance: ${identityHashCode(_localStorageService)})',
-    );
-    print(
-      '[AUTH DEBUG] AFTER SAVE REFRESH: ${session.refreshToken.isNotEmpty} '
-      '(instance: ${identityHashCode(_localStorageService)})',
-    );
 
     // Schedule using the NEW access token expiry — never a JWT decode.
     _scheduleTokenRefresh(session.accessTokenExpiresAt);
@@ -299,32 +239,20 @@ class AuthRepositoryImpl implements AuthRepository {
             latestAccessToken.isEmpty ||
             latestRefreshToken == null ||
             latestRefreshToken.isEmpty) {
-          print(
-            '[AUTH DEBUG] Proactive refresh due but '
-            'tokens are missing. Calling logout().',
-          );
-
           await logout();
           return;
         }
 
         try {
-          print(
-            '[AUTH DEBUG] Proactive refresh due. '
-            'Executing refreshToken().',
-          );
-
           await RefreshToken(
             accessToken: latestAccessToken,
             refreshToken: latestRefreshToken,
           );
+        } on ApiException catch (e) {
+          // Stay signed in when the server is merely unreachable.
+          if (e.statusCode != null && e.statusCode! < 500) await logout();
         } catch (e) {
-          print(
-            '[AUTH DEBUG] Proactive refresh failed: $e. '
-            'Calling logout().',
-          );
-
-          await logout();
+          debugPrint('Token refresh failed: $e');
         }
       },
     );

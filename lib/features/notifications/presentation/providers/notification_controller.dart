@@ -1,5 +1,4 @@
 import 'package:dalleni/core/providers/core_providers.dart';
-import 'package:dalleni/core/storage/local_storage_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/dio_client.dart';
@@ -74,7 +73,7 @@ class NotificationController extends Notifier<NotificationState> {
   Future<void> registerDeviceToken(String token) async {
     if (token.isEmpty) return;
 
- final storage = ref.read(localStorageServiceProvider);
+    final storage = ref.read(localStorageServiceProvider);
 
     final registeredToken = await storage.getFCMRegisteredToken();
 

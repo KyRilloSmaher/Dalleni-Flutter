@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
-import '../models/api_response.dart';
+
+import '../error/failure.dart';
 
 class ApiException implements Exception {
   const ApiException({required this.message, this.statusCode, this.errors});
@@ -8,83 +9,79 @@ class ApiException implements Exception {
   final int? statusCode;
   final Map<String, List<String>>? errors;
 
-  /// Get validation error for a specific field.
+  /// Get validation error for a specific field (case-insensitive).
   String? getFieldError(String field) {
-    if (errors == null) return null;
-
-    // Exact match
-    final fieldErrors = errors![field];
-
-    if (fieldErrors != null && fieldErrors.isNotEmpty) {
-      return fieldErrors.first;
+    for (final entry in (errors ?? const <String, List<String>>{}).entries) {
+      if (entry.key.toLowerCase() == field.toLowerCase() &&
+          entry.value.isNotEmpty) {
+        return entry.value.first;
+      }
     }
-
-    // Case-insensitive match
-    final key = errors!.keys.cast<String?>().firstWhere(
-      (key) => key?.toLowerCase() == field.toLowerCase(),
-      orElse: () => null,
-    );
-
-    if (key != null && errors![key] != null && errors![key]!.isNotEmpty) {
-      return errors![key]!.first;
-    }
-
     return null;
   }
 
   /// Get the first validation error from the errors bag.
   String? get firstFieldError {
-    if (errors == null || errors!.isEmpty) {
-      return null;
+    for (final fieldErrors
+        in (errors ?? const <String, List<String>>{}).values) {
+      if (fieldErrors.isNotEmpty) return fieldErrors.first;
     }
-
-    for (final fieldErrors in errors!.values) {
-      if (fieldErrors.isNotEmpty) {
-        return fieldErrors.first;
-      }
-    }
-
     return null;
   }
 
+  /// The most specific message that can be shown to a person.
+  String get userMessage => firstFieldError ?? message;
+
   @override
-  String toString() {
-    return 'ApiException('
-        'statusCode: $statusCode, '
-        'message: $message, '
-        'errors: $errors'
-        ')';
-  }
+  String toString() => userMessage;
 }
 
+/// Turns any [DioException] into an [ApiException] carrying the server's
+/// envelope message, whatever the HTTP status.
 ApiException mapDioException(DioException e) {
-  if (e.response?.statusCode == 400) {
-    final data = e.response?.data;
+  final status = e.response?.statusCode;
+  final data = e.response?.data;
 
-    if (data is Map) {
-      final errorsBagJson = data['errorsBag'];
-      Map<String, List<String>>? errors;
-      if (errorsBagJson is Map) {
-        errors = errorsBagJson.map(
-          (k, v) => MapEntry(
-            k.toString(),
-            (v as List<dynamic>? ?? <dynamic>[])
-                .map((item) => item.toString())
-                .toList(),
-          ),
-        );
-      }
-
+  if (data is Map) {
+    final bag = data['errorsBag'];
+    final errors = bag is Map
+        ? bag.map(
+            (k, v) => MapEntry(
+              k.toString(),
+              v is List ? v.map((i) => i.toString()).toList() : <String>['$v'],
+            ),
+          )
+        : null;
+    final message = data['message']?.toString() ?? data['title']?.toString();
+    if ((message != null && message.isNotEmpty) ||
+        (errors != null && errors.isNotEmpty)) {
       return ApiException(
-        message: data['message']?.toString() ?? 'Bad request',
-        statusCode: 400,
+        message: message ?? '',
+        statusCode: status,
         errors: errors,
       );
     }
   }
 
-  return ApiException(
-    message: e.message ?? 'Something went wrong',
-    statusCode: e.response?.statusCode,
-  );
+  final message = switch (e.type) {
+    DioExceptionType.connectionTimeout ||
+    DioExceptionType.receiveTimeout ||
+    DioExceptionType.sendTimeout => 'The server took too long to respond.',
+    DioExceptionType.connectionError => 'No internet connection.',
+    _ => switch (status) {
+      401 => 'Please sign in again.',
+      403 => 'You do not have permission to do that.',
+      404 => 'Not found.',
+      _ => 'Something went wrong. Please try again.',
+    },
+  };
+  return ApiException(message: message, statusCode: status);
 }
+
+/// Readable text for anything thrown by the data layer.
+String errorText(Object error) => switch (error) {
+  ApiException() => error.userMessage,
+  Failure() => error.message,
+  DioException() => mapDioException(error).userMessage,
+  _ => 'Something went wrong. Please try again.',
+};

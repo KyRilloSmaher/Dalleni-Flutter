@@ -14,6 +14,9 @@ class LogService {
   }
 
   Future<void> log(String message) async {
+    // Request logs can hold personal data: debug builds only.
+    if (!kDebugMode) return;
+
     final timestamp = DateTime.now().toIso8601String();
     final logMessage = '[$timestamp] $message\n---\n';
 

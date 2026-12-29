@@ -1,3 +1,4 @@
+import 'package:dalleni/features/services/presentation/screens/service_details_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -174,8 +175,17 @@ class OfficialEntityDetailsScreen extends ConsumerWidget {
                                 itemCount: state.services.length,
                                 itemBuilder: (context, index) {
                                   final service = state.services[index];
-                                  return OfficialEntityServiceCard(
-                                    service: service,
+                                  return GestureDetector(
+                                    onTap: () => Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder: (_) => ServiceDetailsScreen(
+                                          serviceId: service.id,
+                                        ),
+                                      ),
+                                    ),
+                                    child: OfficialEntityServiceCard(
+                                      service: service,
+                                    ),
                                   );
                                 },
                               ),

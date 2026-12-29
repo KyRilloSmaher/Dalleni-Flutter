@@ -1,3 +1,4 @@
+import 'package:dalleni/core/localization/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' as intl;
 
@@ -42,31 +43,31 @@ class AnswerActionsBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.dalleniColors;
 
-    return Row(
+    return Wrap(
+      spacing: 14,
+      runSpacing: 8,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         Text(
           intl.DateFormat.MMMd().format(timestamp),
           style: TextStyle(fontSize: 11, color: colors.onSurfaceVariant),
         ),
-        const SizedBox(width: 12),
         CommentAction(
-          label: 'Upvote',
+          label: context.l10n.translate('upvote'),
           isActive: isUpvoted,
-          activeColor: Colors.deepOrange,
+          activeColor: colors.primary,
           onTap: onUpvote ?? () {},
         ),
-        const SizedBox(width: 12),
         CommentAction(
-          label: 'Downvote',
+          label: context.l10n.translate('downvote'),
           isActive: isDownvoted,
-          activeColor: Colors.blue,
+          activeColor: colors.error,
           onTap: onDownvote ?? () {},
         ),
-        const SizedBox(width: 12),
 
         if (isAnswerOwner) ...[
           CommentAction(
-            label: 'Delete',
+            label: context.l10n.translate('delete'),
             isActive: false,
             activeColor: colors.error,
             onTap: onDelete ?? () {},
@@ -74,34 +75,31 @@ class AnswerActionsBar extends StatelessWidget {
         ],
 
         if (isQuestionOwner) ...[
-          const SizedBox(width: 12),
           CommentAction(
-            label: isApproved ? 'Unaccept' : 'Accept',
+            label: context.l10n.translate(isApproved ? 'unaccept' : 'accept'),
             isActive: isApproved,
             activeColor: colors.secondary,
             onTap: onToggleAccept ?? () {},
           ),
         ] else ...[
           if (!isAnswerOwner) ...[
-            const SizedBox(width: 12),
             CommentAction(
-              label: 'Successful',
+              label: context.l10n.translate('successful'),
               isActive: isMarkedSuccess,
-              activeColor: Colors.black,
+              activeColor: colors.tertiary,
               onTap: onToggleMarkSuccess ?? () {},
             ),
-            const SizedBox(width: 12),
             CommentAction(
-              label: 'Unsuccessful',
+              label: context.l10n.translate('unsuccessful'),
               isActive: isMarkedUnsuccess,
               activeColor: colors.error,
               onTap: onToggleMarkUnsuccess ?? () {},
             ),
           ],
         ],
-        const Spacer(),
         if (isApproved)
           Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
                 Icons.check_circle_rounded,
@@ -110,7 +108,7 @@ class AnswerActionsBar extends StatelessWidget {
               ),
               const SizedBox(width: 4),
               Text(
-                'Approved',
+                context.l10n.translate('approved'),
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,

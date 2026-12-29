@@ -16,12 +16,29 @@ class OfficialEntityHeader extends StatelessWidget {
 
     return Column(
       children: <Widget>[
-        const SizedBox(height: 12),
-        OfficialEntityLogo(
-          logoUrl: entity.logoUrl,
-          name: entity.name,
-          size: 88,
-          borderRadius: 24,
+        Stack(
+          alignment: Alignment.bottomCenter,
+          children: [
+            Container(
+              height: 120,
+              margin: const EdgeInsets.only(bottom: 44),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(28),
+                gradient: LinearGradient(
+                  colors: [colors.primary, colors.primaryDim],
+                ),
+              ),
+            ),
+            Container(
+              decoration: context.blueCard(),
+              child: OfficialEntityLogo(
+                logoUrl: entity.logoUrl,
+                name: entity.name,
+                size: 92,
+                borderRadius: 24,
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: 16),
         Text(

@@ -1,4 +1,3 @@
-import 'package:dalleni/features/notifications/presentation/providers/notification_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -107,9 +106,6 @@ class LoginController extends Notifier<AsyncValue<LoginFormState>> {
           session: session,
         ),
       );
-
-      
-    
     } on ApiException catch (error) {
       final fallbackMessage = error.message == 'TIMEOUT'
           ? localizations.translate('networkTimeout')

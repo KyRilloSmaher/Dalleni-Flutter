@@ -1,3 +1,4 @@
+import 'package:dalleni/core/widgets/app_feedback.dart';
 import 'package:dalleni/features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -21,6 +22,7 @@ class DalleniApp extends ConsumerWidget {
     final appState = ref.watch(appEntryControllerProvider);
 
     return MaterialApp(
+      navigatorKey: appNavigatorKey,
       onGenerateTitle: (context) => context.l10n.translate('appTitle'),
       debugShowCheckedModeBanner: false,
       locale: locale,
@@ -44,8 +46,20 @@ class DalleniApp extends ConsumerWidget {
       themeMode: themeMode,
 
       home: switch (appState) {
-        AppStartState.loading => const Scaffold(
-          body: Center(child: CircularProgressIndicator()),
+        AppStartState.loading => Scaffold(
+          body: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(32),
+                  child: Image.asset('assets/icons/app_icon.png', width: 128),
+                ),
+                const SizedBox(height: 24),
+                const CircularProgressIndicator(),
+              ],
+            ),
+          ),
         ),
 
         AppStartState.onboarding => const OnboardingScreen(),

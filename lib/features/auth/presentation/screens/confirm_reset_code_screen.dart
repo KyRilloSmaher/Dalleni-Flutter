@@ -1,3 +1,4 @@
+import 'package:dalleni/core/widgets/pin_field_width.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -228,50 +229,58 @@ class _ConfirmResetCodeScreenState extends ConsumerState<ConfirmResetCodeScreen>
                                 offset: Offset(_shakeAnimation.value, 0),
                                 child: child,
                               ),
-                              child: PinCodeTextField(
-                                appContext: context,
-                                length: 6,
-                                controller: _pinController,
-                                keyboardType: TextInputType.number,
-                                animationType: AnimationType.fade,
-                                enableActiveFill: true,
-                                cursorColor: colors.primary,
-                                textStyle: Theme.of(context)
-                                    .textTheme
-                                    .titleLarge
-                                    ?.copyWith(fontWeight: FontWeight.w600),
-                                pinTheme: PinTheme(
-                                  shape: PinCodeFieldShape.box,
-                                  borderRadius: BorderRadius.circular(12),
-                                  fieldHeight: 52,
-                                  fieldWidth: 48,
-                                  activeColor: colors.primary,
-                                  selectedColor: colors.primary,
-                                  inactiveColor: colors.outlineVariant,
-                                  activeFillColor: colors.surfaceContainerLow,
-                                  selectedFillColor: colors.surfaceContainerLow,
-                                  inactiveFillColor: colors.surfaceContainerLow,
+                              child: Directionality(
+                                textDirection: TextDirection.ltr,
+                                child: LayoutBuilder(
+                                  builder: (context, box) => PinCodeTextField(
+                                    appContext: context,
+                                    length: 6,
+                                    controller: _pinController,
+                                    keyboardType: TextInputType.number,
+                                    animationType: AnimationType.fade,
+                                    enableActiveFill: true,
+                                    cursorColor: colors.primary,
+                                    textStyle: Theme.of(context)
+                                        .textTheme
+                                        .titleLarge
+                                        ?.copyWith(fontWeight: FontWeight.w600),
+                                    pinTheme: PinTheme(
+                                      shape: PinCodeFieldShape.box,
+                                      borderRadius: BorderRadius.circular(12),
+                                      fieldHeight: 52,
+                                      fieldWidth: pinFieldWidth(box.maxWidth),
+                                      activeColor: colors.primary,
+                                      selectedColor: colors.primary,
+                                      inactiveColor: colors.outlineVariant,
+                                      activeFillColor:
+                                          colors.surfaceContainerLow,
+                                      selectedFillColor:
+                                          colors.surfaceContainerLow,
+                                      inactiveFillColor:
+                                          colors.surfaceContainerLow,
+                                    ),
+                                    validator: (value) {
+                                      if (value == null || value.isEmpty) {
+                                        return context.l10n.translate(
+                                          'validationOtpRequired',
+                                        );
+                                      }
+                                      if (value.length != 6) {
+                                        return context.l10n.translate(
+                                          'validationOtpLength',
+                                        );
+                                      }
+                                      return null;
+                                    },
+                                    onChanged: (value) => ref
+                                        .read(
+                                          confirmResetCodeControllerProvider
+                                              .notifier,
+                                        )
+                                        .setCode(value),
+                                    onCompleted: (_) => _confirm(),
+                                  ),
                                 ),
-                                validator: (value) {
-                                  if (value == null || value.isEmpty) {
-                                    return context.l10n.translate(
-                                      'validationOtpRequired',
-                                    );
-                                  }
-                                  if (value.length != 6) {
-                                    return context.l10n.translate(
-                                      'validationOtpLength',
-                                    );
-                                  }
-                                  return null;
-                                },
-                                onChanged: (value) => ref
-                                    .read(
-                                      confirmResetCodeControllerProvider
-                                          .notifier,
-                                    )
-                                    .setCode(value),
-                                onCompleted: (_) => _confirm(),
                               ),
                             ),
 

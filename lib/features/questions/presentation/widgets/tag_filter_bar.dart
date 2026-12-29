@@ -36,16 +36,17 @@ class CategoryFilterBar extends StatelessWidget {
 
           return ChoiceChip(
             selected: isSelected,
+            showCheckmark: false,
+            shape: const StadiumBorder(),
+            side: BorderSide.none,
+            elevation: 1,
             label: Text(label),
             onSelected: (_) =>
                 onTagSelected(isAllOption ? null : tags[index - 1]),
-            selectedColor: colors.primaryContainer,
-            backgroundColor: colors.surfaceContainerHigh,
-            side: BorderSide(
-              color: isSelected ? colors.primary : colors.outlineVariant,
-            ),
+            selectedColor: colors.primary,
+            backgroundColor: colors.surface,
             labelStyle: textTheme.labelLarge?.copyWith(
-              color: isSelected ? colors.onPrimaryContainer : colors.onSurface,
+              color: isSelected ? colors.onPrimary : colors.onSurface,
               fontWeight: FontWeight.w700,
             ),
           );

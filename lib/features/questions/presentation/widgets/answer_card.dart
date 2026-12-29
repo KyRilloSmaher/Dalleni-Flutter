@@ -21,7 +21,8 @@ class AnswerCard extends StatelessWidget {
     required this.onDelete,
     required this.onToggleAccept,
     required this.onToggleMarkSuccess,
-    required this.onToggleMarkUnsuccess, required this.isAnswerOwner,
+    required this.onToggleMarkUnsuccess,
+    required this.isAnswerOwner,
   });
 
   final Answer answer;
@@ -45,7 +46,8 @@ class AnswerCard extends StatelessWidget {
     final colors = context.dalleniColors;
 
     return Container(
-      color: colors.surface,
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: context.blueCard(),
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -94,10 +96,6 @@ class AnswerCard extends StatelessWidget {
               ),
             ],
           ),
-
-          const SizedBox(height: 12),
-
-          Divider(height: 1, color: colors.outlineVariant),
         ],
       ),
     );

@@ -3,7 +3,6 @@ import 'package:dalleni/features/questions/presentation/widgets/category_chip.da
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/dalleni_theme.dart';
-import '../../data/models/category_model.dart';
 
 class CategorySelector extends StatelessWidget {
   const CategorySelector({
@@ -37,8 +36,7 @@ class CategorySelector extends StatelessWidget {
                 category: categories[index],
                 isSelected: _isSelected(categories[index], index),
                 colors: colors,
-                onTap: () =>
-                    onCategorySelected(categories[index].id),
+                onTap: () => onCategorySelected(categories[index].id),
               ),
             ),
         ],

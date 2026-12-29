@@ -1,3 +1,6 @@
+import 'package:dalleni/core/widgets/pin_field_width.dart';
+import 'package:dalleni/core/network/dio_client.dart';
+import 'package:dalleni/core/widgets/async_view.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -86,9 +89,15 @@ class _VerifyIdentityScreenState extends ConsumerState<VerifyIdentityScreen>
     ref.read(otpControllerProvider.notifier).verify(email: widget.email);
   }
 
-  void _resendOtp() {
-    // TODO: call resend API
+  Future<void> _resendOtp() async {
     _startTimer();
+    await runAction(
+      context,
+      () => ref
+          .read(authRepositoryProvider)
+          .resendConfirmationEmail(email: widget.email),
+      successKey: 'codeSent',
+    );
   }
 
   @override
@@ -192,48 +201,56 @@ class _VerifyIdentityScreenState extends ConsumerState<VerifyIdentityScreen>
                                   child: child,
                                 );
                               },
-                              child: PinCodeTextField(
-                                appContext: context,
-                                length: 6,
-                                controller: _otpController,
-                                keyboardType: TextInputType.number,
-                                animationType: AnimationType.fade,
-                                enableActiveFill: true,
-                                cursorColor: colors.primary,
+                              child: Directionality(
+                                textDirection: TextDirection.ltr,
+                                child: LayoutBuilder(
+                                  builder: (context, box) => PinCodeTextField(
+                                    appContext: context,
+                                    length: 6,
+                                    controller: _otpController,
+                                    keyboardType: TextInputType.number,
+                                    animationType: AnimationType.fade,
+                                    enableActiveFill: true,
+                                    cursorColor: colors.primary,
 
-                                textStyle: Theme.of(context)
-                                    .textTheme
-                                    .titleLarge
-                                    ?.copyWith(fontWeight: FontWeight.w600),
+                                    textStyle: Theme.of(context)
+                                        .textTheme
+                                        .titleLarge
+                                        ?.copyWith(fontWeight: FontWeight.w600),
 
-                                pinTheme: PinTheme(
-                                  shape: PinCodeFieldShape.box,
-                                  borderRadius: BorderRadius.circular(12),
-                                  fieldHeight: 52,
-                                  fieldWidth: 48,
-                                  activeColor: colors.primary,
-                                  selectedColor: colors.primary,
-                                  inactiveColor: colors.outlineVariant,
-                                  activeFillColor: colors.surfaceContainerLow,
-                                  selectedFillColor: colors.surfaceContainerLow,
-                                  inactiveFillColor: colors.surfaceContainerLow,
+                                    pinTheme: PinTheme(
+                                      shape: PinCodeFieldShape.box,
+                                      borderRadius: BorderRadius.circular(12),
+                                      fieldHeight: 52,
+                                      fieldWidth: pinFieldWidth(box.maxWidth),
+                                      activeColor: colors.primary,
+                                      selectedColor: colors.primary,
+                                      inactiveColor: colors.outlineVariant,
+                                      activeFillColor:
+                                          colors.surfaceContainerLow,
+                                      selectedFillColor:
+                                          colors.surfaceContainerLow,
+                                      inactiveFillColor:
+                                          colors.surfaceContainerLow,
+                                    ),
+
+                                    validator: (value) {
+                                      if (value == null || value.isEmpty) {
+                                        return context.l10n.translate(
+                                          'validationOtpRequired',
+                                        );
+                                      }
+                                      if (value.length != 6) {
+                                        return context.l10n.translate(
+                                          'validationOtpLength',
+                                        );
+                                      }
+                                      return null;
+                                    },
+
+                                    onCompleted: (_) => _verifyOtp(),
+                                  ),
                                 ),
-
-                                validator: (value) {
-                                  if (value == null || value.isEmpty) {
-                                    return context.l10n.translate(
-                                      'validationOtpRequired',
-                                    );
-                                  }
-                                  if (value.length != 6) {
-                                    return context.l10n.translate(
-                                      'validationOtpLength',
-                                    );
-                                  }
-                                  return null;
-                                },
-
-                                onCompleted: (_) => _verifyOtp(),
                               ),
                             ),
 

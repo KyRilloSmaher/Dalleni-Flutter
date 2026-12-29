@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/theme/dalleni_theme.dart';

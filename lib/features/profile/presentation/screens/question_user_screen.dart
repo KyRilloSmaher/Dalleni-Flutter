@@ -1,6 +1,6 @@
+import 'package:dalleni/core/localization/app_localizations.dart';
 import 'package:dalleni/features/profile/presentation/providers/profile_controller.dart';
 import 'package:dalleni/features/profile/presentation/widgets/activity_card.dart';
-import 'package:dalleni/features/questions/presentation/providers/home_feed_controller.dart';
 import 'package:dalleni/features/questions/presentation/screens/question_details_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -34,8 +34,8 @@ class _SavedQuestionsScreenState extends ConsumerState<QuestionsUserScreen> {
 
     return Scaffold(
       backgroundColor: colors.background,
-    
-      appBar: const CommonGlassAppBar(title: 'My Questions'),
+
+      appBar: CommonGlassAppBar(title: context.l10n.translate('myQuestions')),
       body: _buildBody(context, state),
     );
   }
@@ -46,7 +46,10 @@ class _SavedQuestionsScreenState extends ConsumerState<QuestionsUserScreen> {
     }
 
     if (state.questionuser.isEmpty) {
-      return AppEmptyState(title: 'لا يوجد أسئلة', subtitle: '');
+      return AppEmptyState(
+        title: context.l10n.translate('nothingYet'),
+        subtitle: '',
+      );
     }
 
     return RefreshIndicator(
@@ -56,19 +59,20 @@ class _SavedQuestionsScreenState extends ConsumerState<QuestionsUserScreen> {
             .fetchQuestuionUser();
       },
       child: ListView.separated(
-        padding: const EdgeInsets.fromLTRB(16, kToolbarHeight + 40, 16, 40),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
         physics: const AlwaysScrollableScrollPhysics(),
         itemCount: state.questionuser.length,
         separatorBuilder: (_, __) => const SizedBox(height: 16),
         itemBuilder: (context, index) {
           final questionuser = state.questionuser[index];
-          print('User Question ${questionuser.question.content} in UI');
           return ActivityCard(
             questionUser: questionuser,
             onTap: () {
               Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder: (_) => QuestionDetailsScreen(question: state.questionuser[index].question),
+                  builder: (_) => QuestionDetailsScreen(
+                    question: state.questionuser[index].question,
+                  ),
                 ),
               );
             },

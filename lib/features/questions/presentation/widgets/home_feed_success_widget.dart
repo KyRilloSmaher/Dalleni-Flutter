@@ -1,3 +1,4 @@
+import 'package:dalleni/core/widgets/animations.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/dalleni_theme.dart';
@@ -32,25 +33,25 @@ class HomeFeedSuccessWidget extends StatelessWidget {
     final colors = context.dalleniColors;
 
     return SliverList(
-      delegate: SliverChildBuilderDelegate(
-        (context, index) {
-          if (index >= questions.length) {
-            return Container(
-              color: colors.surface,
-              padding: const EdgeInsets.symmetric(vertical: 24),
-              child: const Center(
-                child: CircularProgressIndicator(),
-              ),
-            );
-          }
+      delegate: SliverChildBuilderDelegate((context, index) {
+        if (index >= questions.length) {
+          return Container(
+            color: colors.surface,
+            padding: const EdgeInsets.symmetric(vertical: 24),
+            child: const Center(child: CircularProgressIndicator()),
+          );
+        }
 
-          final question = questions[index];
-          final isLastItem = index == questions.length - 1;
+        final question = questions[index];
+        final isLastItem = index == questions.length - 1;
 
-          return Column(
+        return FadeSlideIn(
+          key: ValueKey(question.id),
+          index: index,
+          child: Column(
             children: <Widget>[
-            FbPostCard(
-              isDetailsView: false,
+              FbPostCard(
+                isDetailsView: false,
                 question: question,
                 isSaved: savedQuestionIds.contains(question.id),
                 onUpvote: () => onUpvote(question.id),
@@ -70,10 +71,10 @@ class HomeFeedSuccessWidget extends StatelessWidget {
                 },
                 onTagTap: onTagTap,
               ),
-              if (!isLastItem || isLoadingMore)
-              Container(height: 8, color: colors.surfaceContainerLow),
+              if (!isLastItem || isLoadingMore) const SizedBox(height: 4),
             ],
-          );
+          ),
+        );
       }, childCount: questions.length + (isLoadingMore ? 1 : 0)),
     );
   }

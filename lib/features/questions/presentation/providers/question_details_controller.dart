@@ -150,14 +150,35 @@ class QuestionDetailsController
       ),
     );
 
-    if (voteType == 0) {
-      await ref
-          .read(homeFeedControllerProvider.notifier)
-          .upvoteQuestion(current.id);
-    } else {
-      await ref
-          .read(homeFeedControllerProvider.notifier)
-          .downvoteQuestion(current.id);
+    bool isThis(Question q) => q.id == current.id;
+    final feed = ref.read(homeFeedControllerProvider.notifier);
+
+    if (ref.read(homeFeedControllerProvider).questions.any(isThis)) {
+      await (voteType == 0
+          ? feed.upvoteQuestion(current.id)
+          : feed.downvoteQuestion(current.id));
+      // Copy the result back, including a rollback if it was rejected.
+      final updated = ref
+          .read(homeFeedControllerProvider)
+          .questions
+          .where(isThis)
+          .firstOrNull;
+      if (updated != null) state = state.copyWith(activeQuestion: updated);
+      return;
+    }
+
+    // Opened from somewhere else: send the vote directly.
+    try {
+      final repository = ref.read(questionsRepositoryProvider);
+      if (isRemovingVote) {
+        final voteId = (await repository.getUserQuestionVotes())[current.id];
+        if (voteId != null) await repository.removeVote(voteId);
+      } else {
+        await repository.voteQuestion(current.id, voteType);
+      }
+    } catch (_) {
+      // The dialog explains why; restore what was on screen.
+      state = state.copyWith(activeQuestion: current);
     }
   }
 

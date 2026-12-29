@@ -28,11 +28,10 @@ class LocalStorageService {
   String? getFCMRegisteredToken() {
     return _preferences.getString(fcmRegisteredToken);
   }
-  Future <bool> removeFCMRegisteredToken() {
+
+  Future<bool> removeFCMRegisteredToken() {
     return _preferences.remove(fcmRegisteredToken);
   }
-
-
 
   Future<void> saveAccessTokenExpiresAt(DateTime value) async {
     await _preferences.setString(
@@ -50,6 +49,7 @@ class LocalStorageService {
 
     return DateTime.tryParse(value)?.toUtc();
   }
+
   Future<void> saveRefereshTokenExpiresAt(DateTime? value) async {
     if (value == null) {
       await _preferences.remove(refreshTokenExpiresAtKey);
@@ -72,32 +72,20 @@ class LocalStorageService {
   }
 
   Future<void> saveToken(String token) async {
-    print(
-      '[AUTH DEBUG] save access token: ${token.isNotEmpty} (instance: ${identityHashCode(this)})',
-    );
     await _preferences.setString(accessTokenKey, token);
   }
 
   String? getToken() {
     final token = _preferences.getString(accessTokenKey);
-    print(
-      '[AUTH DEBUG] get access token: ${token != null && token.isNotEmpty} (instance: ${identityHashCode(this)})',
-    );
     return token;
   }
 
   Future<void> saveRefreshToken(String refreshToken) async {
-    print(
-      '[AUTH DEBUG] save refresh token: ${refreshToken.isNotEmpty} (instance: ${identityHashCode(this)})',
-    );
     await _preferences.setString(refreshTokenKey, refreshToken);
   }
 
   String? getRefreshToken() {
     final refreshToken = _preferences.getString(refreshTokenKey);
-    print(
-      '[AUTH DEBUG] get refresh token: ${refreshToken != null && refreshToken.isNotEmpty} (instance: ${identityHashCode(this)})',
-    );
     return refreshToken;
   }
 
@@ -130,9 +118,6 @@ class LocalStorageService {
   }
 
   Future<void> clearAll() async {
-    print(
-      '[AUTH DEBUG] clearAll executed (instance: ${identityHashCode(this)})',
-    );
     await _preferences.remove(accessTokenKey);
     await _preferences.remove(refreshTokenKey);
     await _preferences.remove(userIdKey);
@@ -145,9 +130,6 @@ class LocalStorageService {
   }
 
   Future<void> clearSession() async {
-    print(
-      '[AUTH DEBUG] clearSession executed (instance: ${identityHashCode(this)})',
-    );
     await _preferences.remove(accessTokenKey);
     await _preferences.remove(refreshTokenKey);
     await _preferences.remove(userIdKey);

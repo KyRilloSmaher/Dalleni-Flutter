@@ -1,3 +1,4 @@
+import 'package:dalleni/core/localization/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/dalleni_theme.dart';
@@ -21,7 +22,7 @@ class QuestionDetailsAnswersHeaderWidget extends StatelessWidget {
         child: Row(
           children: [
             Text(
-              'Answers',
+              context.l10n.translate('answers'),
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
@@ -31,10 +32,7 @@ class QuestionDetailsAnswersHeaderWidget extends StatelessWidget {
             const SizedBox(width: 6),
             Text(
               '$answersCount',
-              style: TextStyle(
-                fontSize: 16,
-                color: colors.onSurfaceVariant,
-              ),
+              style: TextStyle(fontSize: 16, color: colors.onSurfaceVariant),
             ),
           ],
         ),

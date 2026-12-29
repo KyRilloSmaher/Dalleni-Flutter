@@ -1,6 +1,5 @@
-import 'package:dalleni/features/notifications/presentation/providers/notification_controller.dart';
+import 'package:flutter/foundation.dart';
 import 'package:device_preview/device_preview.dart';
-import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -19,7 +18,8 @@ Future<void> main() async {
         localStorageServiceProvider.overrideWithValue(localStorageService),
       ],
       child: DevicePreview(
-        enabled: true,
+        // Opt in with --dart-define=DEVICE_PREVIEW=true (never in release).
+        enabled: !kReleaseMode && const bool.fromEnvironment('DEVICE_PREVIEW'),
         builder: (context) => const DalleniApp(),
       ),
     ),
